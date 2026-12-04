@@ -1,0 +1,5 @@
+{
+  "framework": "express",
+  "buildCommand": "cd ../.. && npm run build -w @studylocker/api",
+  "functions": { "src/index.ts": { "maxDuration": 60 } }
+}

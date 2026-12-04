@@ -1,0 +1,26 @@
+{
+  "name": "@studylocker/api",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env --env-file-if-exists=.env.local src/dev.ts",
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@clerk/express": "latest",
+    "@studylocker/shared": "*",
+    "@supabase/supabase-js": "latest",
+    "express": "latest",
+    "cors": "latest",
+    "helmet": "latest",
+    "zod": "latest"
+  },
+  "devDependencies": {
+    "@types/express": "latest",
+    "@types/cors": "latest",
+    "supertest": "latest",
+    "@types/supertest": "latest"
+  }
+}

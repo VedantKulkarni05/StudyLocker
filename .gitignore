@@ -1,0 +1,23 @@
+# Dependencies and generated output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+*.log
+
+# Local provider configuration; keep only blank examples in source control
+.env
+.env.*
+!.env.example
+.clerk/
+.vercel/
+supabase/.temp/
+
+# Local agent/runtime state and credentials
+.agents/
+.codex/
+.aws/
+
+# Operating-system metadata
+.DS_Store
+Thumbs.db

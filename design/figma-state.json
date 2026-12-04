@@ -1,0 +1,60 @@
+{
+  "frames": {"My Lockers / Desktop / Light":"9:3","Locker detail / Desktop / Light":"9:69","My Lockers / Desktop / Dark":"9:160","Locker detail / Desktop / Dark":"9:226","My Lockers / Mobile / Light":"9:317","Locker detail / Mobile / Light":"9:368","My Lockers / Mobile / Dark":"9:434","Locker detail / Mobile / Dark":"9:485","Landing / Desktop / Light":"9:551","Landing / Desktop / Dark":"9:629","Landing / Mobile / Light":"9:707","Landing / Mobile / Dark":"9:760","Expiring Soon / Desktop / Light":"9:813","Trash / Desktop / Light":"9:853","Settings / Desktop / Light":"9:889","Authentication / Desktop / Light":"9:934","Expiring Soon / Mobile / Light":"9:955","Trash / Mobile / Light":"9:980","Settings / Mobile / Light":"9:1001","Authentication / Mobile / Light":"9:1031"},
+  "dialogs": {"Create locker / Desktop":"11:377","Rename locker / Desktop":"11:393","Extend expiry / Desktop":"11:404","Add or edit link / Desktop":"11:416","Restore locker / Desktop":"11:435","Remove material? / Desktop":"11:448","Move locker to Trash? / Desktop":"11:457","Upload files / Desktop":"11:466","Document preview / Desktop":"11:479","Verify your email / Desktop":"11:492","Reset password / Desktop":"11:504","Create locker / Mobile":"11:516","Rename locker / Mobile":"11:532","Extend expiry / Mobile":"11:543","Add or edit link / Mobile":"11:555","Restore locker / Mobile":"11:574","Remove material? / Mobile":"11:587","Move locker to Trash? / Mobile":"11:596","Upload files / Mobile":"11:605","Document preview / Mobile":"11:618","Verify your email / Mobile":"11:631","Reset password / Mobile":"11:643","State / Empty locker":"11:655","State / Loading":"11:661","State / No results":"11:667","State / Upload failed":"11:673","State / Storage full":"11:679","State / Expired locker":"11:685","State / Empty Trash":"11:691","State / Session expired":"11:697","Mobile navigation drawer":"11:703"},
+  "page": "0:1",
+  "theme": "VariableCollectionId:7:41",
+  "modes": [
+    {
+      "name": "Light",
+      "modeId": "7:1"
+    },
+    {
+      "name": "Dark",
+      "modeId": "7:2"
+    }
+  ],
+  "variables": {
+    "bg": "VariableID:7:42",
+    "surface": "VariableID:7:43",
+    "subtle": "VariableID:7:44",
+    "text": "VariableID:7:45",
+    "muted": "VariableID:7:46",
+    "border": "VariableID:7:47",
+    "accent": "VariableID:7:48",
+    "accentText": "VariableID:7:49",
+    "softGreen": "VariableID:7:50",
+    "warning": "VariableID:7:51",
+    "warningBg": "VariableID:7:52",
+    "danger": "VariableID:7:53",
+    "s4": "VariableID:7:27",
+    "s8": "VariableID:7:28",
+    "s12": "VariableID:7:29",
+    "s16": "VariableID:7:30",
+    "s20": "VariableID:7:31",
+    "s24": "VariableID:7:32",
+    "s32": "VariableID:7:33",
+    "s40": "VariableID:7:34",
+    "s48": "VariableID:7:35",
+    "s64": "VariableID:7:36",
+    "r8": "VariableID:7:37",
+    "r12": "VariableID:7:38",
+    "r16": "VariableID:7:39",
+    "r24": "VariableID:7:40"
+  },
+  "styles": {
+    "Body": "S:9b09e963a1c951cb679aede550e36004844d6b48,",
+    "Label": "S:6cca84cb39b5507f0e692519feb5bf7a625d949f,",
+    "Caption": "S:1ceb51720ced7369a3da3206b7c84bbcf85ce51f,",
+    "Heading": "S:1c0f73ed2b016fbcce304dba96febc84dabc9a49,",
+    "Card title": "S:8ed41bf0b9db67dc61c47d305bb33d14ff1773bc,",
+    "Display": "S:e60129ed409c0c88250beea8b68f1acf20b1640a,"
+  },
+  "components": {
+    "Button": "7:60",
+    "Nav": "7:79",
+    "Badge": "7:81",
+    "Field": "7:83",
+    "Locker": "7:87",
+    "Material": "7:95"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "studylocker",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/web",
+    "apps/api",
+    "packages/shared"
+  ],
+  "scripts": {
+    "dev": "concurrently -n web,api -c green,blue \"npm run dev -w @studylocker/web\" \"npm run dev -w @studylocker/api\"",
+    "build": "npm run build -w @studylocker/web && npm run build -w @studylocker/api",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@types/node": "latest",
+    "concurrently": "latest",
+    "prettier": "^3.10.2",
+    "tsx": "latest",
+    "typescript": "latest",
+    "vitest": "latest"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}
