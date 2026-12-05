@@ -3,6 +3,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type FormEvent,
@@ -184,6 +185,16 @@ export function Workspace() {
   const input = useRef<HTMLInputElement>(null),
     listSequence = useRef(0),
     materialSequence = useRef(0);
+  const currentLockerId = useRef(lockerId);
+  useLayoutEffect(() => {
+    currentLockerId.current = lockerId;
+    setMaterials([]);
+    setMaterialError("");
+    setMaterialsLoading(Boolean(lockerId));
+    return () => {
+      currentLockerId.current = undefined;
+    };
+  }, [lockerId]);
   const selected = lockers.find((l) => l.id === lockerId);
   const active =
     selected && !isTrashed(selected, now) && !selected.cleanup_claimed_at;
@@ -214,27 +225,28 @@ export function Workspace() {
     }
   }, [api, navigate]);
   const loadMaterials = useCallback(async () => {
-    if (!lockerId) {
-      setMaterials([]);
-      return;
-    }
+    // Uploads can finish after the user has opened a different locker.
+    if (!lockerId || currentLockerId.current !== lockerId) return;
     const sequence = ++materialSequence.current;
+    const isCurrent = () =>
+      currentLockerId.current === lockerId &&
+      sequence === materialSequence.current;
     setMaterialsLoading(true);
     try {
       const data = await api<{ materials: Material[] }>(
         `/lockers/${lockerId}/materials`,
       );
-      if (sequence === materialSequence.current) {
+      if (isCurrent()) {
         setMaterials(data.materials);
         setMaterialError("");
       }
     } catch (e) {
-      if (sequence === materialSequence.current) {
+      if (isCurrent()) {
         setMaterialError(errorMessage(e));
         setMaterials([]);
       }
     } finally {
-      if (sequence === materialSequence.current) setMaterialsLoading(false);
+      if (isCurrent()) setMaterialsLoading(false);
     }
   }, [api, lockerId]);
   useEffect(() => {

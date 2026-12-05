@@ -2,6 +2,9 @@
 node_modules/
 dist/
 coverage/
+.vite/
+playwright-report/
+test-results/
 *.tsbuildinfo
 *.log
 
@@ -12,11 +15,17 @@ coverage/
 .clerk/
 .vercel/
 supabase/.temp/
+supabase/.branches/
 
 # Local agent/runtime state and credentials
 .agents/
 .codex/
 .aws/
+
+# Local editor files
+.idea/
+.vscode/
+*.swp
 
 # Operating-system metadata
 .DS_Store
