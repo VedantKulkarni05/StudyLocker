@@ -20,7 +20,7 @@ StudyLocker is a private workspace for exam prep. Create a locker for each subje
 
 ![StudyLocker dark locker detail with study materials and expiry controls](docs/images/studylocker-locker-detail-dark.png)
 
-These are design previews from the [StudyLocker Figma file](https://www.figma.com/design/g0qJmx1MSDPapurrAyCXVo/StudyLocker?node-id=0-1).
+
 
 ## Tech stack
 
