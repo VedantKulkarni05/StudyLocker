@@ -1,2 +1,36 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="theme-color" content="#101411"/><meta name="description" content="A private, temporary home for exam notes, screenshots, and useful links. Organize by subject, set an expiry, and make room for what's next."/><title>StudyLocker — A little space to focus</title><script>try{const t=localStorage.getItem('studylocker-theme')||'system';document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t}catch{}</script></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f8f7" />
+    <meta
+      name="description"
+      content="Organize exam notes in private subject lockers. Highlight and annotate PDFs, download marked-up copies, and set each locker to expire after your exam."
+    />
+    <title>StudyLocker — Private study lockers and PDF annotation</title>
+    <script>
+      // Apply saved preferences before the app and its styles load.
+      let storedMode, storedPreset;
+      try {
+        storedMode = localStorage.getItem("studylocker-theme");
+        storedPreset = localStorage.getItem("studylocker-dark-preset");
+      } catch {}
+      const root = document.documentElement;
+      root.dataset.theme =
+        storedMode === "dark" ||
+        (storedMode !== "light" &&
+          matchMedia("(prefers-color-scheme: dark)").matches)
+          ? "dark"
+          : "light";
+      root.dataset.darkPreset =
+        storedPreset === "midnight" || storedPreset === "paper"
+          ? storedPreset
+          : "standard";
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

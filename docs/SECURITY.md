@@ -73,7 +73,7 @@ At the latest checkpoint, 41 tests, TypeScript checks, and builds passed. The de
 
 API unit tests model Clerk authentication. Embedded PostgreSQL tests use fixture auth/storage schemas and one connection. Real two-account provider tests, concurrent hosted races, and the full post-migration UI flow remain on the [release checklist](RELEASE.md).
 
-File validation checks extension, MIME type, bucket limits, and stored metadata. It does not scan for malware or establish that document contents are safe. PDF rendering uses PDF.js; Word documents are downloaded for the user's own reader.
+File validation checks extension, MIME type, bucket limits, and stored metadata. It does not scan for malware or establish that document contents are safe. EmbedPDF renders and annotates PDFs in the browser using app-hosted engine assets. Annotated copies download from the browser; Word documents are downloaded for the user's own reader.
 
 ## Before publishing configuration
 

@@ -7,8 +7,15 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import { Link, NavLink, useMatch, useNavigate } from "react-router-dom";
+import {
+  Link,
+  NavLink,
+  useLocation,
+  useMatch,
+  useNavigate,
+} from "react-router-dom";
 import { UserButton } from "@clerk/react";
+import type { Viewer } from "@embedpdf/viewer-react";
 import {
   Plus,
   Search,
@@ -16,6 +23,8 @@ import {
   Trash2,
   Settings,
   FolderClosed,
+  HardDrive,
+  ArrowUpRight,
   Upload,
   Link2,
   Menu,
@@ -44,6 +53,7 @@ import {
 import {
   Brand,
   ThemeButton,
+  ThemeSettings,
   Dialog,
   Empty,
   LockerCard,
@@ -51,7 +61,6 @@ import {
   dateLabel,
   relativeTime,
   useClock,
-  useTheme,
 } from "./ui";
 import { useApi, json, signedUpload, RequestError } from "./api";
 
@@ -81,7 +90,7 @@ export function Workspace() {
     navigate = useNavigate(),
     match = useMatch("/app/lockers/:lockerId");
   const lockerId = match?.params.lockerId;
-  const path = location.pathname;
+  const { pathname: path, hash, key: locationKey } = useLocation();
   const view =
     path === "/app/trash"
       ? "trash"
@@ -99,6 +108,7 @@ export function Workspace() {
     [materialsLoading, setMaterialsLoading] = useState(false),
     [loadError, setLoadError] = useState(""),
     [materialError, setMaterialError] = useState("");
+  const [lockerOrder, setLockerOrder] = useState("recent");
   const [search, setSearch] = useState(""),
     [label, setLabel] = useState(""),
     [type, setType] = useState(""),
@@ -107,10 +117,22 @@ export function Workspace() {
     [preview, setPreview] = useState<Material | null>(null),
     [toast, setToast] = useState(""),
     [tasks, setTasks] = useState<Task[]>([]);
-  const [theme, setTheme] = useTheme();
   const [mobile, setMobile] = useState(
     () => matchMedia("(max-width: 700px)").matches,
   );
+  useEffect(() => {
+    if (
+      view !== "settings" ||
+      hash !== "#workspace-storage" ||
+      loading ||
+      loadError
+    )
+      return;
+    const heading = document.getElementById("workspace-storage");
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: "start" });
+  }, [view, hash, locationKey, loading, loadError]);
+
   const sidebar = useRef<HTMLElement>(null);
   const drawerTrigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -324,18 +346,27 @@ export function Workspace() {
     })();
     if (input.current) input.current.value = "";
   }
-  const visibleLockers = lockers
-    .filter((l) => (view === "trash" ? isTrashed(l, now) : !isTrashed(l, now)))
+  const activeLockers = lockers.filter((locker) => !isTrashed(locker, now));
+  const visibleLockers = (
+    view === "trash"
+      ? lockers.filter((locker) => isTrashed(locker, now))
+      : activeLockers
+  )
     .filter(
-      (l) =>
-        view !== "expiring" || Date.parse(l.expires_at) - now <= 48 * 3600000,
+      (locker) =>
+        view !== "expiring" ||
+        Date.parse(locker.expires_at) - now <= 48 * 3600000,
     )
-    .filter((l) => l.name.toLowerCase().includes(search.toLowerCase()))
-    .sort((a, b) =>
-      view === "expiring"
-        ? Date.parse(a.expires_at) - Date.parse(b.expires_at)
-        : 0,
+    .filter((locker) =>
+      locker.name.toLowerCase().includes(search.toLowerCase()),
     );
+  if (view === "expiring" || (view === "lockers" && lockerOrder === "expiry")) {
+    visibleLockers.sort(
+      (a, b) => Date.parse(a.expires_at) - Date.parse(b.expires_at),
+    );
+  } else if (view === "lockers" && lockerOrder === "name") {
+    visibleLockers.sort((a, b) => a.name.localeCompare(b.name));
+  }
   const visibleMaterials = materials.filter(
     (m) =>
       m.name.toLowerCase().includes(search.toLowerCase()) &&
@@ -349,15 +380,12 @@ export function Workspace() {
               ? m.mime_type === "application/pdf"
               : m.mime_type?.includes("word"))),
   );
-  const soon = lockers
-    .filter(
-      (l) =>
-        !isTrashed(l, now) && Date.parse(l.expires_at) - now <= 48 * 3600000,
-    )
+  const soon = activeLockers
+    .filter((locker) => Date.parse(locker.expires_at) - now <= 48 * 3600000)
     .sort((a, b) => Date.parse(a.expires_at) - Date.parse(b.expires_at));
   return (
     <div className="workspace">
-      <a className="skip-link" href="#workspace-main">
+      <a className="skip-link" href="#workspace-main" inert={mobile && drawer}>
         Skip to content
       </a>
       {mobile && drawer && (
@@ -387,44 +415,86 @@ export function Workspace() {
             <X size={20} />
           </button>
         </div>
-        <span className="sidebar-caption">YOUR WORKSPACE</span>
-        <nav aria-label="Workspace">
-          <NavLink end to="/app">
-            <FolderClosed size={18} />
+        <button
+          type="button"
+          className="button secondary sidebar-create"
+          aria-label="New locker from workspace navigation"
+          disabled={loading || !!loadError}
+          onClick={() => {
+            setDrawer(false);
+            setAction({ kind: "create" });
+          }}
+        >
+          <Plus size={18} aria-hidden="true" />
+          New locker
+        </button>
+        <nav className="sidebar-links" aria-labelledby="sidebar-workspace">
+          <h2 id="sidebar-workspace" className="sidebar-section-label">
+            Workspace
+          </h2>
+          <Link
+            to="/app"
+            aria-current={
+              lockerId ? "location" : view === "lockers" ? "page" : undefined
+            }
+            onClick={() => setDrawer(false)}
+          >
+            <FolderClosed size={18} aria-hidden="true" />
             My lockers
-          </NavLink>
-          <NavLink to="/app/expiring">
-            <Clock3 size={18} />
+          </Link>
+          <NavLink end to="/app/expiring" onClick={() => setDrawer(false)}>
+            <Clock3 size={18} aria-hidden="true" />
             Expiring soon
             {soon.length > 0 && (
-              <span className="nav-count">{soon.length}</span>
+              <>
+                <span className="sidebar-count" aria-hidden="true">
+                  {soon.length}
+                </span>
+                <span className="sr-only">
+                  , {soon.length} {soon.length === 1 ? "locker" : "lockers"}
+                </span>
+              </>
             )}
           </NavLink>
-          <NavLink to="/app/trash">
-            <Trash2 size={18} />
+          <NavLink end to="/app/trash" onClick={() => setDrawer(false)}>
+            <Trash2 size={18} aria-hidden="true" />
             Trash
           </NavLink>
         </nav>
-        <div className="sidebar-bottom">
-          <div className="storage-meter">
-            <span className="sidebar-caption">STORAGE</span>
-            <p>
-              {formatBytes(usage)} <span>of 100 MB</span>
-            </p>
-            <progress
-              max={MAX_ACCOUNT_BYTES}
-              value={usage}
-              aria-label="Account storage usage"
-            />
-            <span className="caption">Includes items in Trash</span>
-          </div>
-          <nav>
-            <NavLink to="/app/settings">
-              <Settings size={18} />
+        <div className="sidebar-footer">
+          <nav className="sidebar-links" aria-label="Workspace preferences">
+            <NavLink end to="/app/settings" onClick={() => setDrawer(false)}>
+              <Settings size={18} aria-hidden="true" />
               Settings
             </NavLink>
           </nav>
-          <p className="sidebar-tagline">A little space to focus.</p>
+          {!loading && !loadError && (
+            <section
+              className="sidebar-storage"
+              aria-labelledby="sidebar-storage-title"
+            >
+              <h2 id="sidebar-storage-title">
+                <HardDrive size={16} aria-hidden="true" />
+                Storage
+              </h2>
+              <p>
+                <strong>{formatBytes(usage)}</strong> of 100 MB used
+              </p>
+              <progress
+                max={MAX_ACCOUNT_BYTES}
+                value={usage}
+                aria-label="Account storage usage"
+              />
+              <Link
+                className="sidebar-storage-link"
+                to="/app/settings#workspace-storage"
+                onClick={() => setDrawer(false)}
+              >
+                Storage details
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </Link>
+            </section>
+          )}
         </div>
       </aside>
       <div className="workspace-body" inert={mobile && drawer}>
@@ -491,23 +561,11 @@ export function Workspace() {
               </div>
               <section className="settings-panel">
                 <h2>Appearance</h2>
-                <p>
-                  Choose what feels comfortable for your next study session.
-                </p>
-                <div className="theme-options">
-                  {["light", "dark", "system"].map((t) => (
-                    <button
-                      key={t}
-                      className={`button ${theme === t ? "" : "secondary"}`}
-                      aria-pressed={theme === t}
-                      onClick={() => setTheme(t)}
-                    >
-                      {t[0].toUpperCase() + t.slice(1)}
-                    </button>
-                  ))}
-                </div>
+                <ThemeSettings />
                 <hr />
-                <h2>Storage</h2>
+                <h2 id="workspace-storage" tabIndex={-1}>
+                  Storage
+                </h2>
                 <p>{formatBytes(usage)} of 100 MB used</p>
                 <progress
                   value={usage}
@@ -777,57 +835,104 @@ export function Workspace() {
             </>
           ) : (
             <>
-              <div className="page-intro">
-                <span className="eyebrow">
-                  {view === "trash"
-                    ? "A CHANCE TO CHANGE YOUR MIND"
-                    : view === "expiring"
-                      ? "A LITTLE MORE TIME?"
-                      : "YOUR PRIVATE STUDY SPACE"}
-                </span>
-                <h1>
-                  {view === "trash"
-                    ? "Room to change your mind."
-                    : view === "expiring"
-                      ? "Coming to a close."
-                      : "A little space to focus."}
-                </h1>
-                <p>
-                  {view === "trash"
-                    ? "Restore a locker within 48 hours. After that, its contents are permanently removed."
-                    : view === "expiring"
-                      ? "These lockers expire within the next 48 hours. Extend them if you need more time."
-                      : "Your exams have an end date. Your study clutter should, too."}
-                </p>
-              </div>
-              <div className="section-title">
-                <h2>
-                  {view === "trash"
-                    ? "Trash"
-                    : view === "expiring"
-                      ? "Expiring soon"
-                      : "My lockers"}{" "}
-                  <span className="count">{visibleLockers.length}</span>
-                </h2>
-                {view === "lockers" && (
-                  <button
-                    className="button"
-                    onClick={() => setAction({ kind: "create" })}
+              {view === "lockers" ? (
+                <>
+                  <div className="dashboard-heading">
+                    <div>
+                      <h1>My lockers</h1>
+                      <p>Organize your exam materials by subject.</p>
+                    </div>
+                    <button
+                      className="button"
+                      onClick={() => setAction({ kind: "create" })}
+                    >
+                      <Plus size={18} aria-hidden="true" />
+                      New locker
+                    </button>
+                  </div>
+                  <section
+                    className="dashboard-overview"
+                    aria-label="Locker overview"
                   >
-                    <Plus size={18} />
-                    New locker
-                  </button>
+                    <div className="overview-item">
+                      <FolderClosed size={18} aria-hidden="true" />
+                      <span>Active lockers</span>
+                      <strong>{activeLockers.length}</strong>
+                    </div>
+                    <Link className="overview-item" to="/app/expiring">
+                      <Clock3 size={18} aria-hidden="true" />
+                      <span>Expiring in 48 hours</span>
+                      <strong>{soon.length}</strong>
+                    </Link>
+                    <Link
+                      className="overview-item overview-storage"
+                      to="/app/settings"
+                    >
+                      <HardDrive size={18} aria-hidden="true" />
+                      <span>Storage used</span>
+                      <strong>{formatBytes(usage)}</strong>
+                      <span className="caption">
+                        of {formatBytes(MAX_ACCOUNT_BYTES)}
+                      </span>
+                    </Link>
+                  </section>
+                  {soon[0] && (
+                    <div className="dashboard-deadline">
+                      <Clock3 size={19} aria-hidden="true" />
+                      <div>
+                        <strong>{soon[0].name}</strong>
+                        <p>
+                          Expires in{" "}
+                          {relativeTime(Date.parse(soon[0].expires_at), now)} ·{" "}
+                          {dateLabel(soon[0].expires_at)}
+                        </p>
+                      </div>
+                      <button
+                        className="button secondary"
+                        onClick={() =>
+                          setAction({ kind: "extend", locker: soon[0] })
+                        }
+                      >
+                        Extend expiry
+                      </button>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="page-intro">
+                  <h1>{view === "trash" ? "Trash" : "Expiring soon"}</h1>
+                  <p>
+                    {view === "trash"
+                      ? "Restore a locker within 48 hours of expiry or removal."
+                      : "These lockers expire within the next 48 hours."}
+                  </p>
+                </div>
+              )}
+              <div className="locker-tools">
+                <label className="search-field">
+                  <Search size={18} aria-hidden="true" />
+                  <input
+                    type="search"
+                    aria-label="Search locker names"
+                    placeholder="Search lockers…"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                  />
+                </label>
+                {view === "lockers" && (
+                  <label className="filter-label">
+                    <span className="sr-only">Sort lockers</span>
+                    <select
+                      value={lockerOrder}
+                      onChange={(e) => setLockerOrder(e.target.value)}
+                    >
+                      <option value="recent">Recently created</option>
+                      <option value="expiry">Soonest expiry</option>
+                      <option value="name">Name (A–Z)</option>
+                    </select>
+                  </label>
                 )}
               </div>
-              <label className="search-field locker-search">
-                <Search size={18} />
-                <input
-                  aria-label="Search locker names"
-                  placeholder="Search your lockers…"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </label>
               {visibleLockers.length ? (
                 <div className="locker-grid">
                   {visibleLockers.map((locker) =>
@@ -903,25 +1008,6 @@ export function Workspace() {
                         : "Create a subject locker, set its expiry, and give your study material a home."}
                 </Empty>
               )}
-              {view === "lockers" && soon.length > 0 && (
-                <div className="expiry-banner dashboard-warning">
-                  <div>
-                    <strong>A heads-up for your next exam</strong>
-                    <p>
-                      {soon[0].name} expires in{" "}
-                      {relativeTime(Date.parse(soon[0].expires_at), now)}.
-                    </p>
-                  </div>
-                  <button
-                    className="button secondary"
-                    onClick={() =>
-                      setAction({ kind: "extend", locker: soon[0] })
-                    }
-                  >
-                    Extend expiry
-                  </button>
-                </div>
-              )}
             </>
           )}
         </main>
@@ -994,6 +1080,7 @@ export function Workspace() {
       )}
       {preview && (
         <Preview
+          key={preview.id}
           material={preview}
           onClose={() => setPreview(null)}
           onDownload={() => void download(preview)}
@@ -1117,7 +1204,7 @@ function ActionDialog({
               ? "Locker name"
               : "Title"}
             <input
-              autoFocus
+              data-dialog-autofocus
               name="name"
               defaultValue={locker?.name ?? material?.name ?? ""}
               placeholder={
@@ -1238,6 +1325,12 @@ function ActionDialog({
     </Dialog>
   );
 }
+type PreviewState =
+  | { kind: "loading" }
+  | { kind: "error"; message: string }
+  | { kind: "image"; url: string }
+  | { kind: "pdf"; file: File };
+
 function Preview({
   material,
   onClose,
@@ -1247,91 +1340,141 @@ function Preview({
   onClose: () => void;
   onDownload: () => void;
 }) {
-  const api = useApi(),
-    [url, setUrl] = useState(""),
-    [error, setError] = useState(""),
-    [attempt, setAttempt] = useState(0);
-  const image = material.mime_type?.startsWith("image/"),
-    pdf = material.mime_type === "application/pdf";
+  const api = useApi();
+  const [preview, setPreview] = useState<PreviewState>({ kind: "loading" });
+  const [attempt, setAttempt] = useState(0);
+  const viewer = useRef<Viewer | null>(null);
+  const onViewerReady = useCallback((instance: Viewer) => {
+    viewer.current = instance;
+  }, []);
+  const image = !!material.mime_type?.startsWith("image/");
+  const pdf = material.mime_type === "application/pdf";
+
   useEffect(() => {
-    let active = true;
     if (!image && !pdf) return;
-    setUrl("");
-    setError("");
-    api<{ url: string }>(`/materials/${material.id}/access`)
-      .then((data) => {
-        if (active) setUrl(data.url);
-      })
-      .catch((e) => {
-        if (active)
-          setError(
-            e instanceof Error ? e.message : "The preview could not load.",
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function load() {
+      try {
+        const { url } = await api<{ url: string }>(
+          `/materials/${material.id}/access`,
+          { signal },
+        );
+        if (signal.aborted) return;
+        if (image) {
+          setPreview({ kind: "image", url });
+          return;
+        }
+        // The signed URL is only needed for this fetch. The viewer takes a local File.
+        const response = await fetch(url, { signal });
+        if (!response.ok)
+          throw new Error(
+            "The PDF could not download. Try again to get a fresh preview link.",
           );
-      });
-    return () => {
-      active = false;
-    };
-  }, [api, material.id, image, pdf, attempt]);
+        const bytes = await response.blob();
+        const name = `${material.name.replace(/\.pdf$/i, "")} - annotated.pdf`;
+        if (!signal.aborted)
+          setPreview({
+            kind: "pdf",
+            file: new File([bytes], name, { type: "application/pdf" }),
+          });
+      } catch (error) {
+        if (!signal.aborted)
+          setPreview({
+            kind: "error",
+            message:
+              error instanceof RequestError
+                ? error.message
+                : "The file could not load. Try again to get a fresh preview link.",
+          });
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [api, material.id, material.name, image, pdf, attempt]);
+
+  function close() {
+    if (
+      viewer.current?.documents.get()?.hasUnsavedChanges &&
+      !window.confirm("Discard your unsaved PDF annotations?")
+    )
+      return;
+    onClose();
+  }
+
   return (
-    <Dialog title={material.name} onClose={onClose} wide>
+    <Dialog
+      title={material.name}
+      onClose={close}
+      wide
+      className={pdf ? "dialog-pdf" : undefined}
+    >
       <div className="preview-toolbar">
         <span className="caption">
           {formatBytes(material.size_bytes)}
           {material.label ? ` · ${material.label}` : ""}
         </span>
         <button className="button secondary" onClick={onDownload}>
-          <Download size={16} />
-          Download
+          <Download size={16} aria-hidden="true" />
+          {pdf ? "Download original" : "Download"}
         </button>
       </div>
-      {error ? (
+      {pdf && (
+        <p className="caption pdf-save-note">
+          Use Download annotated copy in the viewer to keep your changes.
+        </p>
+      )}
+      {preview.kind === "error" ? (
         <Empty
           title="Preview unavailable."
           action={
             <button
               className="button secondary"
-              onClick={() => setAttempt((n) => n + 1)}
+              onClick={() => {
+                setPreview({ kind: "loading" });
+                setAttempt((n) => n + 1);
+              }}
             >
               Try again
             </button>
           }
         >
-          {error}
+          {preview.message}
         </Empty>
+      ) : preview.kind === "image" ? (
+        <img
+          className="image-preview"
+          src={preview.url}
+          alt={material.name}
+          onError={() =>
+            setPreview({
+              kind: "error",
+              message:
+                "The image could not load. Try again to get a fresh preview link.",
+            })
+          }
+        />
+      ) : preview.kind === "pdf" ? (
+        <Suspense
+          fallback={
+            <div className="loading-state" role="status">
+              Opening PDF reader…
+            </div>
+          }
+        >
+          <PdfPreview file={preview.file} onReady={onViewerReady} />
+        </Suspense>
       ) : image || pdf ? (
-        !url ? (
-          <div className="loading-state" role="status">
-            <LoaderCircle className="spin" />
-            Loading preview…
-          </div>
-        ) : image ? (
-          <img
-            className="image-preview"
-            src={url}
-            alt={material.name}
-            onError={() =>
-              setError(
-                "The image could not load. Request a fresh preview and try again.",
-              )
-            }
-          />
-        ) : (
-          <Suspense
-            fallback={
-              <div className="loading-state" role="status">
-                Loading PDF renderer…
-              </div>
-            }
-          >
-            <PdfPreview url={url} name={material.name} onError={setError} />
-          </Suspense>
-        )
+        <div className="loading-state" role="status">
+          <LoaderCircle className="spin" aria-hidden="true" />
+          Loading preview…
+        </div>
       ) : (
         <Empty
           title="Ready to download."
           action={
             <button className="button" onClick={onDownload}>
-              <ExternalLink size={16} />
+              <ExternalLink size={16} aria-hidden="true" />
               Download Word document
             </button>
           }

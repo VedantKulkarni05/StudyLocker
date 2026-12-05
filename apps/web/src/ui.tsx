@@ -11,6 +11,7 @@ import {
   Link2,
 } from "lucide-react";
 import { formatBytes, type Locker, type Material } from "@studylocker/shared";
+import { colorModes, darkPresets, useTheme } from "./theme";
 
 export function Brand() {
   return (
@@ -19,53 +20,78 @@ export function Brand() {
         <FolderClosed size={20} />
       </span>
       <span>
-        studylocker<span className="brand-dot">.</span>
+        studylocker<span className="text-accent">.</span>
       </span>
     </Link>
   );
 }
 export function ThemeButton() {
-  const [preference, setTheme] = useTheme();
-  const dark =
-    preference === "dark" ||
-    (preference === "system" &&
-      matchMedia("(prefers-color-scheme: dark)").matches);
+  const { isDark, setMode } = useTheme();
   return (
     <button
       className="icon-button"
-      aria-label={`Switch to ${dark ? "light" : "dark"} theme`}
-      onClick={() => setTheme(dark ? "light" : "dark")}
+      aria-label={`Switch to ${isDark ? "light" : "dark"} theme`}
+      onClick={() => setMode(isDark ? "light" : "dark")}
     >
-      {dark ? <Sun size={19} /> : <Moon size={19} />}
+      {isDark ? <Sun size={19} /> : <Moon size={19} />}
     </button>
   );
 }
-export function useTheme() {
-  const [theme, setValue] = useState(
-    () => localStorage.getItem("studylocker-theme") ?? "system",
+export function ThemeSettings() {
+  const { mode, setMode, darkPreset, setDarkPreset } = useTheme();
+  return (
+    <>
+      <div className="theme-options" role="group" aria-label="Color mode">
+        {colorModes.map(({ value, label }) => (
+          <button
+            key={value}
+            className={`button ${mode === value ? "" : "secondary"}`}
+            aria-pressed={mode === value}
+            onClick={() => setMode(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <fieldset
+        className="dark-theme-options"
+        aria-describedby="dark-theme-help"
+      >
+        <legend>Dark theme</legend>
+        <p id="dark-theme-help">
+          Used in Dark mode and when your system uses dark mode.
+        </p>
+        <div className="dark-theme-grid">
+          {darkPresets.map(({ value, label, description }) => (
+            <label key={value} className="dark-theme-option">
+              <input
+                type="radio"
+                name="dark-theme"
+                value={value}
+                checked={darkPreset === value}
+                onChange={() => setDarkPreset(value)}
+                aria-label={label}
+              />
+              <span
+                className="dark-theme-swatch"
+                data-dark-preview={value}
+                aria-hidden="true"
+              >
+                <span className="dark-theme-swatch-panel">
+                  <span />
+                  <span />
+                </span>
+              </span>
+              <span className="dark-theme-option-copy">
+                <strong>{label}</strong>
+                <span>{description}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    </>
   );
-  useEffect(() => {
-    const query = matchMedia("(prefers-color-scheme: dark)");
-    const update = () => {
-      document.documentElement.dataset.theme =
-        theme === "system" ? (query.matches ? "dark" : "light") : theme;
-    };
-    const sync = () =>
-      setValue(localStorage.getItem("studylocker-theme") ?? "system");
-    update();
-    query.addEventListener("change", update);
-    window.addEventListener("studylocker-theme", sync);
-    return () => {
-      query.removeEventListener("change", update);
-      window.removeEventListener("studylocker-theme", sync);
-    };
-  }, [theme]);
-  const setTheme = (next: string) => {
-    localStorage.setItem("studylocker-theme", next);
-    setValue(next);
-    window.dispatchEvent(new Event("studylocker-theme"));
-  };
-  return [theme, setTheme] as const;
 }
 export function useClock(offset = 0) {
   const [now, setNow] = useState(Date.now() + offset);
@@ -192,11 +218,13 @@ export function Dialog({
   children,
   onClose,
   wide = false,
+  className,
 }: {
   title: string;
   children: ReactNode;
   onClose: () => void;
   wide?: boolean;
+  className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -204,6 +232,7 @@ export function Dialog({
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     dialog?.showModal();
+    dialog?.querySelector<HTMLElement>("[data-dialog-autofocus]")?.focus();
     return () => {
       dialog?.close();
       document.body.style.overflow = previousOverflow;
@@ -212,7 +241,9 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
-      className={`dialog ${wide ? "dialog-wide" : ""}`}
+      className={["dialog", wide && "dialog-wide", className]
+        .filter(Boolean)
+        .join(" ")}
       aria-labelledby="dialog-title"
       onCancel={(e) => {
         e.preventDefault();

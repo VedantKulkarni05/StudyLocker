@@ -1,25 +1,34 @@
 # StudyLocker
 
-A private workspace for exam notes, screenshots, documents, and useful links. Organize materials into subject lockers, set an expiry date, and recover expired lockers from Trash within 48 hours.
-
-![StudyLocker landing page with example subject lockers](docs/images/studylocker-preview.png)
+StudyLocker is a private workspace for exam prep. Create a locker for each subject, keep your notes and resources together, and set an expiry date for when you’re done studying.
 
 ## Features
 
-- Private accounts with email/password sign-in.
-- Subject lockers with expiry dates and extensions.
-- PDF, Word, and image uploads, plus saved links.
-- Labels, search, filters, previews, and downloads.
-- Trash and restoration with a new expiry date.
-- Responsive layouts with light and dark themes.
+- **Private subject lockers.** Sign in with Clerk and save PDFs, Word documents, images, and links by subject.
+- **Search and organize.** Search locker names, sort by expiry, and filter study materials by file type or label.
+- **PDF preview and markup.** Search inside PDFs, highlight text, add notes or drawings, and download an annotated copy. The original stays in your locker.
+- **Expiry and recovery.** Extend a locker’s deadline or restore it from Trash within 48 hours with a new expiry date.
+- **Responsive themes.** Use light mode, follow your system, or pick from Standard, Midnight, and Paper dark palettes.
 
-## Built with
+## Showcase
 
-React, TypeScript, Vite, Tailwind CSS, Lucide icons, Node.js, Express, Clerk, and Supabase.
+**My Lockers** gives you an overview of your subjects and upcoming expiries.
+
+![StudyLocker desktop dashboard with subject lockers, search, and an upcoming expiry notice](docs/images/studylocker-dashboard.png)
+
+**Locker detail** brings uploads, saved links, labels, and expiry controls together.
+
+![StudyLocker dark locker detail with study materials and expiry controls](docs/images/studylocker-locker-detail-dark.png)
+
+These are design previews from the [StudyLocker Figma file](https://www.figma.com/design/g0qJmx1MSDPapurrAyCXVo/StudyLocker?node-id=0-1).
+
+## Tech stack
+
+React, TypeScript, Vite, and Tailwind CSS on the frontend, with Lenis for landing-page scrolling. Express and Node.js power the API, with Clerk for authentication, Supabase for the database and private storage, and EmbedPDF for PDF preview and annotation.
 
 ## Run locally
 
-Requires Node.js **22.12+**, npm, and configured Clerk/Supabase projects.
+You’ll need **Node.js 22.12+**, npm, and Clerk and Supabase projects.
 
 ```bash
 npm ci
@@ -27,24 +36,14 @@ cp -n apps/web/.env.example apps/web/.env.local
 cp -n apps/api/.env.example apps/api/.env.local
 ```
 
-Fill in the local environment files and apply the database migrations using the [setup guide](docs/SETUP.md). Then start the app:
+Add your local environment values and apply the database migrations using the [setup guide](docs/SETUP.md). Then start the app:
 
 ```bash
 npm run dev
 ```
 
-Open [localhost:5173](http://localhost:5173). Keep secret keys in the API environment file.
+Open [localhost:5173](http://localhost:5173). Run `npm run check` for type checks, tests, and builds.
 
-To run type checks, tests, and builds:
+## Project docs
 
-```bash
-npm run check
-```
-
-## Status
-
-Development preview. **41 tests, type checks, and builds passed** at the latest checkpoint. Public deployment, scheduled cleanup activation, and the remaining live release checks are pending.
-
-## More details
-
-[Setup](docs/SETUP.md) · [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Security](docs/SECURITY.md) · [Release checklist](docs/RELEASE.md) · [Next session](docs/STATUS.md)
+[Setup](docs/SETUP.md) · [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Security](docs/SECURITY.md) · [Release checklist](docs/RELEASE.md)
