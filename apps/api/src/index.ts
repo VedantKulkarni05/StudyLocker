@@ -4,6 +4,7 @@ import helmet from "helmet";
 import { timingSafeEqual } from "node:crypto";
 import { clerkMiddleware, getAuth } from "@clerk/express";
 import { z } from "zod";
+// Use the emitted JavaScript path when Vercel compiles the shared source.
 import {
   lockerSchema,
   linkSchema,
@@ -12,7 +13,7 @@ import {
   MAX_ACCOUNT_BYTES,
   type Locker,
   type Material,
-} from "@studylocker/shared";
+} from "../../../packages/shared/src/index.js";
 import { config, configured } from "./config.js";
 import { userClient, adminClient, throwDb, rpc, ApiError } from "./db.js";
 import { cleanup, removeMaterial } from "./cleanup.js";
