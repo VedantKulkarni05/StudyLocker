@@ -14,8 +14,6 @@ StudyLocker is a private workspace for exam prep. Create a locker for each subje
 
 https://github.com/user-attachments/assets/4156acaa-2f81-41e1-9550-28f0ee1738ab
 
-[Download the 45-second demo (MP4)](docs/demo/studylocker-demo.mp4)
-
 Music by DeltaX-Music. [Kola on Pixabay](https://pixabay.com/music/upbeat-kola-332557/).
 
 ## Showcase
