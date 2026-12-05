@@ -10,6 +10,14 @@ StudyLocker is a private workspace for exam prep. Create a locker for each subje
 - **Expiry and recovery.** Extend a locker’s deadline or restore it from Trash within 48 hours with a new expiry date.
 - **Responsive themes.** Use light mode, follow your system, or pick from Standard, Midnight, and Paper dark palettes.
 
+## Demo
+
+https://github.com/user-attachments/assets/4156acaa-2f81-41e1-9550-28f0ee1738ab
+
+[Download the 45-second demo (MP4)](docs/demo/studylocker-demo.mp4)
+
+Music by DeltaX-Music. [Kola on Pixabay](https://pixabay.com/music/upbeat-kola-332557/).
+
 ## Showcase
 
 **My Lockers** gives you an overview of your subjects and upcoming expiries.

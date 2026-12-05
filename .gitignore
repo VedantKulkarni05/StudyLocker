@@ -30,3 +30,6 @@ supabase/.branches/
 # Operating-system metadata
 .DS_Store
 Thumbs.db
+
+# Local Remotion project
+/my-video/
